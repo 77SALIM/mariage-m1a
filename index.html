@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>M & A - Invitation de Mariage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Great+Vibes&family=Playfair+Display:wght@400;700&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 30%, #4a1c40 60%, #1a0a2e 100%);
+            min-height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ═══════════════════════════════════════
+           BARRE DE DÉFILEMENT PERSONNALISÉE
+           ═══════════════════════════════════════ */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(26, 10, 46, 0.8);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #d4af37, #8b6914);
+            border-radius: 5px;
+            border: 2px solid rgba(26, 10, 46, 0.8);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ffd700, #d4af37);
+        }
+
+        /* ═══════════════════════════════════════
+           BARRE DE PROGRESSION DE SCROLL
+           ═══════════════════════════════════════ */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ffd700, #d4af37, #b8860b);
+            z-index: 300;
+            width: 0%;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+        }
+
+        /* ═══════════════════════════════════════
+           INDICATEUR DE SCROLL
+           ═══════════════════════════════════════ */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            animation: bounce 2s infinite;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        .scroll-indicator.hidden {
+            opacity: 0;
+        }
+
+        .scroll-indicator span {
+            color: #d4af37;
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .scroll-indicator .arrow {
+            width: 30px;
+            height: 30px;
+            border-right: 3px solid #d4af37;
+            border-bottom: 3px solid #d4af37;
+            transform: rotate(45deg);
+            border-radius: 2px;
+            box-shadow: 2px 2px 10px rgba(212, 175, 55, 0.3);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-12px); }
+            60% { transform: translateX(-50%) translateY(-6px); }
+        }
+
+        /* ═══════════════════════════════════════
+           BOUTON RETOUR EN HAUT
+           ═══════════════════════════════════════ */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(145deg, #d4af37, #b8860b);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.4), 0 0 20px rgba(212, 175, 55, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            pointer-events: none;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 30px rgba(212, 175, 55, 0.5);
+        }
+
+        .back-to-top svg {
+            width: 24px;
+            height: 24px;
+            fill: #1a0a2e;
+        }
+
+        /* ═══════════════════════════════════════
+           NAVIGATION RAPIDE PAR POINTS
+           ═══════════════════════════════════════ */
+        .scroll-nav {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .scroll-nav.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .scroll-nav-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.3);
+            border: 2px solid #d4af37;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .scroll-nav-btn:hover,
+        .scroll-nav-btn.active {
+            background: #d4af37;
+            transform: scale(1.4);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+        }
+
+        .scroll-nav-btn::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(45, 27, 78, 0.9);
+            color: #ffd700;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .scroll-nav-btn:hover::after {
+            opacity: 1;
+        }
+
+        /* ═══════════════════════════════════════
+           PARTIE HAUT - ENVELOPPE
+           ═══════════════════════════════════════ */
+        .section-envelope {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        /* Particules dorées */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ffd700;
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Conteneur principal */
+        .container {
+            position: relative;
+            z-index: 10;
+            perspective: 1200px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        /* Enveloppe */
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #c9a84c 0%, #d4af37 30%, #b8860b 70%, #8b6914 100%);
+            border-radius: 5px;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.5),
+                inset 0 2px 10px rgba(255,255,255,0.2),
+                0 0 40px rgba(212, 175, 55, 0.3);
+            overflow: hidden;
+            transition: all 0.8s ease;
+        }
+
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255,215,0,0.05) 10px,
+                    rgba(255,215,0,0.05) 20px
+                );
+        }
+
+        /* Rabat de l'enveloppe */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(180deg, #d4af37 0%, #c9a84c 100%);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 20;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border-bottom: 2px solid rgba(139, 105, 20, 0.5);
+        }
+
+        .flap::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(145deg, #ffd700, #b8860b);
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        /* Corps de l'enveloppe */
+        .envelope-body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(180deg, #b8860b 0%, #8b6914 100%);
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+            z-index: 15;
+        }
+
+        /* Texte M & A sur l'enveloppe */
+        .envelope-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 25;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .envelope-text h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4.5rem;
+            color: #fff;
+            text-shadow: 
+                0 2px 10px rgba(0,0,0,0.5),
+                0 0 30px rgba(255,215,0,0.5);
+            letter-spacing: 8px;
+        }
+
+        .envelope-text .ampersand {
+            font-size: 3rem;
+            color: #ffd700;
+            display: block;
+            margin: -10px 0;
+        }
+
+        /* Bouton d'ouverture */
+        .open-btn {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            padding: 12px 40px;
+            background: linear-gradient(145deg, #ffd700, #d4af37);
+            border: none;
+            border-radius: 50px;
+            color: #1a0a2e;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 
+                0 5px 20px rgba(212, 175, 55, 0.4),
+                0 0 30px rgba(255, 215, 0, 0.2);
+            transition: all 0.4s ease;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .open-btn:hover {
+            transform: translateX(-50%) translateY(-3px);
+            box-shadow: 
+                0 8px 30px rgba(212, 175, 55, 0.6),
+                0 0 50px rgba(255, 215, 0, 0.3);
+        }
+
+        .open-btn:active {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ═══════════════════════════════════════
+           PARTIE BAS - CARTE D'INVITATION
+           ═══════════════════════════════════════ */
+        .section-card {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+            position: relative;
+        }
+
+        /* Carte d'invitation */
+        .invitation-card {
+            width: 100%;
+            max-width: 500px;
+            background: linear-gradient(145deg, #fff8f0 0%, #fff 50%, #fff8f0 100%);
+            border-radius: 15px;
+            padding: 40px 30px;
+            box-shadow: 
+                0 30px 80px rgba(0,0,0,0.4),
+                0 0 60px rgba(212, 175, 55, 0.2);
+            text-align: center;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .invitation-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Décoration de la carte */
+        .card-border {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .card-corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid #d4af37;
+        }
+
+        .card-corner.top-left { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+        .card-corner.top-right { top: 15px; right: 15px; border-left: none; border-bottom: none; }
+        .card-corner.bottom-left { bottom: 15px; left: 15px; border-right: none; border-top: none; }
+        .card-corner.bottom-right { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+
+        /* ═══════════════════════════════════════
+           Verset coranique - Style élégant
+           ═══════════════════════════════════════ */
+        .quran-verse {
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease 0.3s;
+            direction: rtl;
+        }
+
+        .quran-verse.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .verse-container {
+            background: linear-gradient(145deg, #f8f4e8, #fffdf5);
+            border: 2px solid rgba(212, 175, 55, 0.4);
+            border-radius: 15px;
+            padding: 30px 25px;
+            position: relative;
+            box-shadow: 
+                inset 0 2px 20px rgba(212, 175, 55, 0.1),
+                0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .verse-container::before {
+            content: '﴿';
+            position: absolute;
+            top: 5px;
+            left: 15px;
+            font-family: 'Amiri', serif;
+            font-size: 2.5rem;
+            color: #d4af37;
+            opacity: 0.6;
+            line-height: 1;
+        }
+
+        .verse-container::after {
+            content: '﴾';
+            position: absolute;
+            bottom: 5px;
+            right: 15px;
+            font-family: 'Amiri', serif;
+            font-size: 2.5rem;
+            color: #d4af37;
+            opacity: 0.6;
+            line-height: 1;
+        }
+
+        .verse-text {
+            font-family: 'Amiri', serif;
+            font-size: 1.3rem;
+            color: #2d1b4e;
+            line-height: 2.2;
+            text-align: center;
+            padding: 10px 15px;
+        }
+
+        .verse-reference {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.9rem;
+            color: #8b6914;
+            margin-top: 15px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .verse-decoration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .verse-decoration .line {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+        }
+
+        .verse-decoration .star {
+            color: #d4af37;
+            font-size: 1.2rem;
+        }
+
+        /* ═══════════════════════════════════════
+           Message de mariage
+           ═══════════════════════════════════════ */
+        .wedding-message {
+            margin-bottom: 25px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease 0.6s;
+        }
+
+        .wedding-message.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .wedding-message h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            color: #2d1b4e;
+            margin-bottom: 5px;
+        }
+
+        .wedding-message .subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: #8b6914;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .wedding-message .names {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            color: #d4af37;
+            margin: 15px 0;
+            text-shadow: 0 2px 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .wedding-message .invitation-text {
+            font-size: 1.05rem;
+            color: #555;
+            line-height: 1.8;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        /* ═══════════════════════════════════════
+           Date du mariage avec effet
+           ═══════════════════════════════════════ */
+        .wedding-date {
+            margin: 25px 0;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.8s ease 0.9s;
+        }
+
+        .wedding-date.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .date-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .date-box {
+            background: linear-gradient(145deg, #2d1b4e, #4a1c40);
+            color: #ffd700;
+            padding: 12px 18px;
+            border-radius: 10px;
+            min-width: 75px;
+            box-shadow: 
+                0 5px 20px rgba(45, 27, 78, 0.3),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .date-box:nth-child(2) { animation-delay: 0.2s; }
+        .date-box:nth-child(3) { animation-delay: 0.4s; }
+        .date-box:nth-child(4) { animation-delay: 0.6s; }
+        .date-box:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateY(0); box-shadow: 0 5px 20px rgba(45, 27, 78, 0.3); }
+            50% { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(45, 27, 78, 0.5); }
+        }
+
+        .date-box .number {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .date-box .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        .date-separator {
+            font-size: 1.8rem;
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        /* Date complète en bas */
+        .full-date {
+            margin-top: 15px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: #2d1b4e;
+            letter-spacing: 3px;
+            opacity: 0;
+            transition: all 0.8s ease 1.2s;
+        }
+
+        .full-date.visible {
+            opacity: 1;
+        }
+
+        .full-date .day-name {
+            color: #8b6914;
+            font-size: 0.95rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* ═══════════════════════════════════════
+           Bouton localisation
+           ═══════════════════════════════════════ */
+        .location-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: linear-gradient(145deg, #2d1b4e, #4a1c40);
+            color: #ffd700;
+            text-decoration: none;
+            border-radius: 50px;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            border: 2px solid #d4af37;
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(20px);
+            cursor: pointer;
+        }
+
+        .location-btn.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s ease 1.5s;
+        }
+
+        .location-btn:hover {
+            background: linear-gradient(145deg, #4a1c40, #2d1b4e);
+            box-shadow: 0 5px 25px rgba(45, 27, 78, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* ═══════════════════════════════════════
+           Compte à rebours
+           ═══════════════════════════════════════ */
+        .countdown-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(212, 175, 55, 0.3);
+            opacity: 0;
+            transition: all 0.8s ease 1.8s;
+        }
+
+        .countdown-section.visible {
+            opacity: 1;
+        }
+
+        .countdown-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.8rem;
+            color: #8b6914;
+            margin-bottom: 12px;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .countdown-item {
+            background: linear-gradient(145deg, #fff8f0, #fff);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 10px;
+            padding: 8px 12px;
+            min-width: 65px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .countdown-item .value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #2d1b4e;
+            display: block;
+        }
+
+        .countdown-item .unit {
+            font-size: 0.7rem;
+            color: #8b6914;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Animation d'ouverture de l'enveloppe */
+        .envelope-wrapper.opened .flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope-wrapper.opened .envelope {
+            transform: translateY(100px) scale(0.8);
+            opacity: 0;
+        }
+
+        .envelope-wrapper.opened .open-btn {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Effet de brillance */
+        .shine {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 40%,
+                rgba(255,255,255,0.1) 50%,
+                transparent 60%
+            );
+            animation: shine 4s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        /* Cœurs flottants */
+        .heart {
+            position: fixed;
+            font-size: 20px;
+            color: rgba(212, 175, 55, 0.3);
+            animation: heartFloat 8s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes heartFloat {
+            0%, 100% { transform: translateY(100vh) scale(0); opacity: 0; }
+            20% { opacity: 0.6; transform: scale(1); }
+            80% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) scale(0); opacity: 0; }
+        }
+
+        /* ═══════════════════════════════════════
+           GLISSEMENT TACTILE (SWIPE)
+           ═══════════════════════════════════════ */
+        .swipe-hint {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .swipe-hint.hidden {
+            opacity: 0;
+        }
+
+        .swipe-hint span {
+            color: rgba(212, 175, 55, 0.8);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+
+        .swipe-line {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+            border-radius: 2px;
+            animation: swipePulse 2s infinite;
+        }
+
+        @keyframes swipePulse {
+            0%, 100% { opacity: 0.3; width: 40px; }
+            50% { opacity: 1; width: 60px; }
+        }
+
+        /* ═══════════════════════════════════════
+           RESPONSIVE
+           ═══════════════════════════════════════ */
+        @media (max-width: 768px) {
+            .scroll-nav { right: 15px; gap: 10px; }
+            .scroll-nav-btn { width: 10px; height: 10px; }
+            .back-to-top { width: 45px; height: 45px; right: 15px; bottom: 20px; }
+            .back-to-top svg { width: 20px; height: 20px; }
+            .verse-text { font-size: 1.1rem; line-height: 2; }
+        }
+
+        @media (max-width: 480px) {
+            .envelope-text h1 { font-size: 3rem; }
+            .wedding-message h2 { font-size: 2.2rem; }
+            .wedding-message .names { font-size: 2.8rem; }
+            .date-box { min-width: 55px; padding: 10px 12px; }
+            .date-box .number { font-size: 1.4rem; }
+            .invitation-card { padding: 30px 20px; }
+            .scroll-indicator span { font-size: 0.75rem; }
+            .verse-text { font-size: 1rem; padding: 5px 10px; }
+            .verse-container { padding: 20px 15px; }
+            .verse-container::before,
+            .verse-container::after { font-size: 1.8rem; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Barre de progression de scroll -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Indicateur de scroll -->
+    <div class="scroll-indicator" id="scrollIndicator">
+        <span>Défiler</span>
+        <div class="arrow"></div>
+    </div>
+
+    <!-- Indice de glissement tactile -->
+    <div class="swipe-hint" id="swipeHint">
+        <span>Glisser pour naviguer</span>
+        <div class="swipe-line"></div>
+    </div>
+
+    <!-- Bouton retour en haut -->
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()" title="Retour en haut">
+        <svg viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
+    </button>
+
+    <!-- Navigation rapide par points -->
+    <div class="scroll-nav" id="scrollNav">
+        <div class="scroll-nav-btn active" data-label="Enveloppe" onclick="scrollToSection('section-envelope')"></div>
+        <div class="scroll-nav-btn" data-label="Invitation" onclick="scrollToSection('section-card')"></div>
+    </div>
+
+    <!-- Particules dorées -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Cœurs flottants -->
+    <div id="hearts"></div>
+
+    <!-- ═══════════════════════════════════════
+         SECTION 1 : ENVELOPPE
+         ═══════════════════════════════════════ -->
+    <section class="section-envelope" id="section-envelope">
+        <div class="container">
+            <div class="envelope-wrapper" id="envelopeWrapper">
+                <div class="envelope">
+                    <div class="shine"></div>
+                    <div class="envelope-body"></div>
+                </div>
+                <div class="flap"></div>
+                <div class="envelope-text">
+                    <h1>M <span class="ampersand">&</span> A</h1>
+                </div>
+                <button class="open-btn" id="openBtn" onclick="openEnvelope()">
+                    ✉ Ouvrir l'invitation
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         SECTION 2 : CARTE D'INVITATION
+         ═══════════════════════════════════════ -->
+    <section class="section-card" id="section-card">
+        <div class="container">
+            <div class="invitation-card" id="invitationCard">
+                <div class="card-border"></div>
+                <div class="card-corner top-left"></div>
+                <div class="card-corner top-right"></div>
+                <div class="card-corner bottom-left"></div>
+                <div class="card-corner bottom-right"></div>
+
+                <!-- Verset coranique -->
+                <div class="quran-verse" id="quranVerse">
+                    <div class="verse-container">
+                        <p class="verse-text">
+                            وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً إِنَّ فِي ذَلِكَ لَآيَاتٍ لِقَوْمٍ يَتَفَكَّرُونَ
+                        </p>
+                    </div>
+                    <div class="verse-decoration">
+                        <div class="line"></div>
+                        <span class="star">✦</span>
+                        <div class="line"></div>
+                    </div>
+                    <p class="verse-reference">Sourate Ar-Rum — Verset 21</p>
+                </div>
+
+                <div class="wedding-message" id="weddingMessage">
+                    <h2>Vous êtes invités</h2>
+                    <p class="subtitle">au mariage de</p>
+                    <p class="names">M & A</p>
+                    <p class="invitation-text">
+                        Nous avons le plaisir de vous convier à célébrer notre union.<br>
+                        Votre présence sera le plus beau des cadeaux.
+                    </p>
+                </div>
+
+                <div class="wedding-date" id="weddingDate">
+                    <div class="date-display">
+                        <div class="date-box">
+                            <span class="number">04</span>
+                            <span class="label">Jour</span>
+                        </div>
+                        <span class="date-separator">•</span>
+                        <div class="date-box">
+                            <span class="number">07</span>
+                            <span class="label">Mois</span>
+                        </div>
+                        <span class="date-separator">•</span>
+                        <div class="date-box">
+                            <span class="number">2026</span>
+                            <span class="label">Année</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="full-date" id="fullDate">
+                    <span class="day-name">Samedi</span>
+                    04 Juillet 2026
+                </div>
+
+                <a href="https://www.bing.com/ck/a?!&&p=23ef305f664920bc9f498af68b13de421c342423fe9d1c6bdbdd64a393e0fd09JmltdHM9MTc4MjM0NTYwMA&ptn=3&ver=2&hsh=4&fclid=36635549-53d3-65e3-3ec3-426752f6645a&u=a1L21hcHM_Jm1lcGk9NTZ-fkVtYmVkZGVkfkFkZHJlc3NfTGluayZ0eT0xOCZxPVNhbGxlJTIwZGVzJTIwZiVDMyVBQXRlcyUyMExhJTIwVmlsbGElMjBNYXVyZXNxdWUmc3M9eXBpZC5ZTjgwNTF4MTIyMTU1NzUxNDUwODA3ODk2NDEmcHBvaXM9MzYuNzkwNzE4MDc4NjEzMjhfMi45NzcyMjg4Nzk5Mjg1ODlfU2FsbGUlMjBkZXMlMjBmJUMzJUFBdGVzJTIwTGElMjBWaWxsYSUyME1hdXJlc3F1ZV9ZTjgwNTF4MTIyMTU1NzUxNDUwODA3ODk2NDF-JmNwPTM2Ljc5MDcxOH4yLjk3NzIyOSZ2PTImc1Y9MSZGT1JNPU1QU1JQTA" target="_blank" class="location-btn" id="locationBtn">
+                    📍 Voir la localisation
+                </a>
+
+                <div class="countdown-section" id="countdownSection">
+                    <p class="countdown-title">Compte à rebours</p>
+                    <div class="countdown" id="countdown">
+                        <div class="countdown-item">
+                            <span class="value" id="days">0</span>
+                            <span class="unit">Jours</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="value" id="hours">0</span>
+                            <span class="unit">Heures</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="value" id="minutes">0</span>
+                            <span class="unit">Minutes</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="value" id="seconds">0</span>
+                            <span class="unit">Secondes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // ═══════════════════════════════════════
+        // CONFIGURATION
+        // ═══════════════════════════════════════
+        const weddingDate = new Date('2026-07-04T18:00:00');
+        let isEnvelopeOpened = false;
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        // ═══════════════════════════════════════
+        // CRÉATION DES PARTICULES
+        // ═══════════════════════════════════════
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (4 + Math.random() * 4) + 's';
+                particle.style.width = (2 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                container.appendChild(particle);
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // CRÉATION DES CŒURS FLOTTANTS
+        // ═══════════════════════════════════════
+        function createHearts() {
+            const container = document.getElementById('hearts');
+            const hearts = ['♥', '♡', '❤', '💛'];
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 8 + 's';
+                heart.style.animationDuration = (6 + Math.random() * 6) + 's';
+                heart.style.fontSize = (15 + Math.random() * 20) + 'px';
+                container.appendChild(heart);
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // OUVRIR L'ENVELOPPE
+        // ═══════════════════════════════════════
+        function openEnvelope() {
+            if (isEnvelopeOpened) return;
+            isEnvelopeOpened = true;
+
+            const wrapper = document.getElementById('envelopeWrapper');
+            const card = document.getElementById('invitationCard');
+            const quranVerse = document.getElementById('quranVerse');
+            const message = document.getElementById('weddingMessage');
+            const date = document.getElementById('weddingDate');
+            const fullDate = document.getElementById('fullDate');
+            const locationBtn = document.getElementById('locationBtn');
+            const countdownSection = document.getElementById('countdownSection');
+
+            wrapper.classList.add('opened');
+            document.getElementById('scrollIndicator').classList.add('hidden');
+
+            setTimeout(() => {
+                document.getElementById('section-card').scrollIntoView({ behavior: 'smooth' });
+
+                setTimeout(() => {
+                    card.classList.add('visible');
+
+                    setTimeout(() => {
+                        quranVerse.classList.add('visible');
+
+                        setTimeout(() => {
+                            message.classList.add('visible');
+
+                            setTimeout(() => {
+                                date.classList.add('visible');
+
+                                setTimeout(() => {
+                                    fullDate.classList.add('visible');
+
+                                    setTimeout(() => {
+                                        locationBtn.classList.add('visible');
+
+                                        setTimeout(() => {
+                                            countdownSection.classList.add('visible');
+                                            startCountdown();
+                                        }, 800);
+                                    }, 600);
+                                }, 600);
+                            }, 800);
+                        }, 500);
+                    }, 500);
+                }, 800);
+            }, 600);
+        }
+
+        // ═══════════════════════════════════════
+        // COMPTE À REBOURS
+        // ═══════════════════════════════════════
+        function startCountdown() {
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            const diff = weddingDate - now;
+
+            if (diff > 0) {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('days').textContent = days;
+                document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+                document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+                document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+            } else {
+                document.getElementById('days').textContent = '0';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // BARRE DE PROGRESSION DE SCROLL
+        // ═══════════════════════════════════════
+        function updateProgressBar() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const progress = (scrollTop / scrollHeight) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        // ═══════════════════════════════════════
+        // BOUTON RETOUR EN HAUT
+        // ═══════════════════════════════════════
+        function toggleBackToTop() {
+            const btn = document.getElementById('backToTop');
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            if (scrollTop > 300) {
+                btn.classList.add('visible');
+            } else {
+                btn.classList.remove('visible');
+            }
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ═══════════════════════════════════════
+        // NAVIGATION PAR SECTIONS
+        // ═══════════════════════════════════════
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateScrollNav() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const envelopeSection = document.getElementById('section-envelope');
+            const cardSection = document.getElementById('section-card');
+            const navBtns = document.querySelectorAll('.scroll-nav-btn');
+
+            const envelopeBottom = envelopeSection.offsetTop + envelopeSection.offsetHeight / 2;
+            const cardTop = cardSection.offsetTop;
+
+            navBtns.forEach(btn => btn.classList.remove('active'));
+
+            if (scrollTop < envelopeBottom) {
+                navBtns[0].classList.add('active');
+            } else if (scrollTop >= cardTop - 100) {
+                navBtns[1].classList.add('active');
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // GESTION DU SCROLL GLOBAL
+        // ═══════════════════════════════════════
+        function handleScroll() {
+            updateProgressBar();
+            toggleBackToTop();
+            updateScrollNav();
+
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            if (scrollTop > 100) {
+                document.getElementById('scrollIndicator').classList.add('hidden');
+                document.getElementById('swipeHint').classList.add('hidden');
+            }
+
+            const scrollNav = document.getElementById('scrollNav');
+            if (scrollTop > 50) {
+                scrollNav.classList.add('visible');
+            } else {
+                scrollNav.classList.remove('visible');
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // GLISSEMENT TACTILE (SWIPE)
+        // ═══════════════════════════════════════
+        function handleTouchStart(e) {
+            touchStartY = e.changedTouches[0].screenY;
+        }
+
+        function handleTouchEnd(e) {
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartY - touchEndY;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    if (!isEnvelopeOpened) {
+                        openEnvelope();
+                    }
+                } else {
+                    scrollToTop();
+                }
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // DÉFILEMENT AU CLAVIER
+        // ═══════════════════════════════════════
+        function handleKeyDown(e) {
+            if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+                e.preventDefault();
+                if (!isEnvelopeOpened) {
+                    openEnvelope();
+                } else {
+                    document.getElementById('section-card').scrollIntoView({ behavior: 'smooth' });
+                }
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                scrollToTop();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                scrollToTop();
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                document.getElementById('section-card').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // DÉFILEMENT À LA SOURIS (WHEEL)
+        // ═══════════════════════════════════════
+        let wheelTimeout;
+        function handleWheel(e) {
+            clearTimeout(wheelTimeout);
+            wheelTimeout = setTimeout(() => {
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const envelopeSection = document.getElementById('section-envelope');
+                const envelopeBottom = envelopeSection.offsetTop + envelopeSection.offsetHeight;
+
+                if (e.deltaY > 0 && scrollTop < envelopeBottom && !isEnvelopeOpened) {
+                    e.preventDefault();
+                    openEnvelope();
+                }
+            }, 50);
+        }
+
+        // ═══════════════════════════════════════
+        // INITIALISATION
+        // ═══════════════════════════════════════
+        function init() {
+            createParticles();
+            createHearts();
+            window.addEventListener('scroll', handleScroll, { passive: true });
+            document.addEventListener('touchstart', handleTouchStart, { passive: true });
+            document.addEventListener('touchend', handleTouchEnd, { passive: true });
+            document.addEventListener('keydown', handleKeyDown);
+            window.addEventListener('wheel', handleWheel, { passive: false });
+            handleScroll();
+        }
+
+        init();
+    </script>
+</body>
+</html>
